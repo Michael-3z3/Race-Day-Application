@@ -1,0 +1,6 @@
+@RaceDayDBAPI_HostAddress = http://localhost:5231
+
+GET {{RaceDayDBAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

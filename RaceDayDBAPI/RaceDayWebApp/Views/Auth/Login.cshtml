@@ -1,0 +1,22 @@
+﻿@model LoginDTO
+<h2>Login Page</h2>
+
+<form asp-controller = "Auth" asp-action="Login" asp method="post">
+    <div class="form-group">
+        <label asp-for="UserName"> </label>
+        <input asp-for="UserName" class="form-control" required />
+    </div>
+    <br></br>
+    <div class="form-group">
+        <label asp-for="Password"> </label>
+        <input asp-for="Password" class="form-control" type="password" required/>
+    </div>
+    <br></br>
+    <button type="submit" class="btn btn-primary">Login</button>
+    @if (ViewBag.ErrorMessage!= null)
+        {
+            <p style="color:red">
+                @ViewBag.ErrorMessage
+            </p>
+        }
+    </form>

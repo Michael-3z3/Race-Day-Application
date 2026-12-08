@@ -1,0 +1,28 @@
+﻿@model RegisterDTO
+<h2> Make A New Account</h2>
+
+<form asp-controller = "Auth" asp-action = "Register" method = "Post">
+    <div>
+        <label asp-for ="UserName"></label>
+        <input asp-for ="UserName" class = "form-control" required/>
+    </div>
+
+    <div>
+        <label asp-for="Password"></label>
+        <input asp-for="Password" class = "form-control" required/>
+    </div>
+    <div>
+        <label asp-for="Role"></label>
+        <select asp-for="Role">
+            <option value="Participant"> Participant</option>
+            <option value="Organiser"> Organiser</option>
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Register</button>
+    @if (ViewBag.ErrorMessage != null)
+    {
+        <p style="color:red">
+            @ViewBag.ErrorMessage
+        </p>
+    }
+</form>

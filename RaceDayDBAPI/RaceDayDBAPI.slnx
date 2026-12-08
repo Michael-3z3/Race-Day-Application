@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="RaceDayDBAPI.Tests/RaceDayDBAPI.Tests.csproj" Id="c451f5d8-1f1c-4164-a77b-3ba34e2fa97f" />
+  <Project Path="RaceDayDBAPI/RaceDayDBAPI.csproj" />
+  <Project Path="RaceDayWebApp/RaceDayWebApp.csproj" Id="6752e99d-fbe0-4a44-ba9c-17c8e565081c" />
+</Solution>

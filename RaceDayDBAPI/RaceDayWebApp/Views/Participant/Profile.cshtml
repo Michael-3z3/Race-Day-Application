@@ -1,0 +1,181 @@
+@model ParticipantDashboardViewModel
+
+@{
+    ViewData["Title"] = "Participant Profile";
+}
+
+<div class="container py-4">
+    <div class="mb-4">
+        <p class="text-primary fw-bold text-uppercase mb-1">Participant area</p>
+        <h1>Welcome, @Model.Profile.FirstName</h1>
+        <p class="text-muted mb-0">View your profile, event enrolments, and race results.</p>
+    </div>
+
+    @if (TempData["ProfilePictureError"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ProfilePictureError"]</div>
+    }
+    @if (TempData["ProfilePictureSuccess"] != null)
+    {
+        <div class="alert alert-success">@TempData["ProfilePictureSuccess"]</div>
+    }
+
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Total enrolments</p>
+                    <h2>@Model.TotalEnrolments</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Completed events</p>
+                    <h2>@Model.CompletedEvents</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Results available</p>
+                    <h2>@Model.Results.Count</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-12 col-lg-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h2 class="h4">My profile</h2>
+                    <hr />
+                    @if (!string.IsNullOrWhiteSpace(Model.Profile.ProfilePictureUrl))
+                    {
+                        <img src="@Model.Profile.ProfilePictureUrl"
+                             alt="Profile picture for @Model.Profile.FirstName"
+                             class="rounded-circle mb-3"
+                             style="width: 120px; height: 120px; object-fit: cover;" />
+                    }
+                    <form asp-controller="Participant" asp-action="UploadProfilePicture" method="post" enctype="multipart/form-data" class="mb-3">
+                        <label for="picture" class="form-label">Profile picture</label>
+                        <input type="file" id="picture" name="picture" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+                        <div class="form-text">Use a JPG, PNG, or WEBP image smaller than 5 MB.</div>
+                        <button type="submit" class="btn btn-primary btn-sm mt-2">Upload picture</button>
+                    </form>
+                    <dl class="row mb-0">
+                        <dt class="col-sm-5">Name</dt>
+                        <dd class="col-sm-7">@Model.Profile.FirstName @Model.Profile.Surname</dd>
+                        <dt class="col-sm-5">Email</dt>
+                        <dd class="col-sm-7">@Model.Profile.Email</dd>
+                        <dt class="col-sm-5">Phone</dt>
+                        <dd class="col-sm-7">@Model.Profile.PhoneNumber</dd>
+                        <dt class="col-sm-5">Gender</dt>
+                        <dd class="col-sm-7">@Model.Profile.Gender</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h2 class="h4">My enrolments</h2>
+                    <p class="text-muted">Events you have joined.</p>
+
+                    @if (Model.Enrolments.Count == 0)
+                    {
+                        <div class="alert alert-info mb-0">
+                            You have not enrolled for any events yet.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Event</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (ParticipantEnrolmentDisplay enrolment in Model.Enrolments)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @if (!string.IsNullOrWhiteSpace(enrolment.BannerUrl))
+                                                {
+                                                    <img src="@enrolment.BannerUrl"
+                                                         alt="Banner for @enrolment.EventName"
+                                                         class="img-thumbnail me-2"
+                                                         style="width: 80px; height: 50px; object-fit: cover;" />
+                                                }
+                                                @enrolment.EventName
+                                            </td>
+                                            <td>@enrolment.EventDate.ToString("dd MMM yyyy")</td>
+                                            <td>
+                                                @if (enrolment.Status == "Result available")
+                                                {
+                                                    <span class="badge text-bg-success">@enrolment.Status</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge text-bg-primary">@enrolment.Status</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h2 class="h4">My results</h2>
+                    <p class="text-muted">Your results for completed events.</p>
+
+                    @if (Model.Results.Count == 0)
+                    {
+                        <div class="alert alert-secondary mb-0">
+                            No results have been published yet.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Event</th>
+                                        <th>Date</th>
+                                        <th>Time</th>
+                                        <th>Position</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (ParticipantResultDisplay result in Model.Results)
+                                    {
+                                        <tr>
+                                            <td>@result.EventName</td>
+                                            <td>@result.EventDate.ToString("dd MMM yyyy")</td>
+                                            <td>@result.RaceTimeInMins minutes</td>
+                                            <td>@result.Position</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

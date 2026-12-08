@@ -1,0 +1,53 @@
+@model OrganiserEventsViewModel
+
+@{
+    ViewData["Title"] = "Manage events";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <p class="text-primary fw-bold text-uppercase mb-1">Organiser area</p>
+            <h1>Manage events</h1>
+        </div>
+        <a asp-action="CreateEvent" class="btn btn-primary">Create event</a>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Message))
+    {
+        <div class="alert alert-info">@Model.Message</div>
+    }
+
+    @if (Model.Events.Count == 0)
+    {
+        <div class="alert alert-secondary">You do not have any events yet.</div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (OrganiserManagedEvent eventItem in Model.Events)
+            {
+                <div class="col-12 col-md-6">
+                    <div class="card h-100 shadow-sm">
+                        @if (!string.IsNullOrWhiteSpace(eventItem.BannerUrl))
+                        {
+                            <img src="@eventItem.BannerUrl" class="card-img-top" alt="Banner for @eventItem.EventName" style="height: 180px; object-fit: cover;" />
+                        }
+                        <div class="card-body">
+                            <h2 class="h4">@eventItem.EventName</h2>
+                            <p class="text-muted">@eventItem.EventDate.ToString("dd MMM yyyy")</p>
+                            <p>@eventItem.Description</p>
+                            <div class="d-flex gap-2">
+                                <a asp-action="EditEvent" asp-route-id="@eventItem.EventId" class="btn btn-outline-primary">Edit</a>
+                                <form asp-action="DeleteEvent" asp-route-id="@eventItem.EventId" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-outline-danger">Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

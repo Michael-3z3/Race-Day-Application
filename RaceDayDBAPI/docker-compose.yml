@@ -1,0 +1,94 @@
+services:
+
+  api:
+    image: michael3z3/racedayapi:v3.0
+    container_name: raceday-api
+
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      DisableHttpsRedirection: "true"
+
+      ConnectionStrings__RaceDayDBConnection: ${RACEDAY_DB_CONNECTION}
+
+      AzureStorage__ConnectionString: ${AZURE_STORAGE_CONNECTION_STRING}
+
+      AzureStorage__ContainerName: ${AZURE_STORAGE_CONTAINER_NAME:-event-banners}
+
+      DataProtection__KeysPath: /keys
+
+    ports:
+      - "8081:8080"
+
+    volumes:
+      - shared-keys:/keys
+
+    depends_on:
+      - azurite
+      - sqlserver
+
+    networks:
+      - raceday-network
+
+  web:
+    image: michael3z3/racedaywebapp:v3.0
+    container_name: raceday-web
+
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      DisableHttpsRedirection: "true"
+
+      RaceDayApi__BaseUrl: http://api:8080/
+
+      DataProtection__KeysPath: /keys
+
+    ports:
+      - "8080:8080"
+
+    volumes:
+      - shared-keys:/keys
+
+    depends_on:
+      - api
+
+    networks:
+      - raceday-network
+
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite
+    container_name: azurite
+
+    command: azurite --blobHost 0.0.0.0
+
+    ports:
+      - "10000:10000"
+
+    volumes:
+      - azurite-data:/data
+
+    networks:
+      - raceday-network
+
+  sqlserver:
+    image: ://microsoft.com
+    container_name: raceday-sql
+
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "YourStrongPassword123."
+
+    ports:
+      - "1433:1433"
+
+    volumes:
+      - sql-data:/var/opt/mssql
+
+    networks:
+      - raceday-network
+
+volumes:
+  shared-keys:
+  azurite-data:
+  sql-data:
+
+networks:
+  raceday-network:

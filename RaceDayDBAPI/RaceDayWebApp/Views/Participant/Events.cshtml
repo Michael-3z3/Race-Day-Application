@@ -1,0 +1,69 @@
+@model ParticipantEventsViewModel
+
+@{
+    ViewData["Title"] = "Available events";
+}
+
+<div class="container py-4">
+    <div class="mb-4">
+        <p class="text-primary fw-bold text-uppercase mb-1">Participant area</p>
+        <h1>Available events</h1>
+        <p class="text-muted">View events and enrol in an available category.</p>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Message))
+    {
+        <div class="alert alert-info">@Model.Message</div>
+    }
+
+    @if (Model.Events.Count == 0)
+    {
+        <div class="alert alert-secondary">There are no events available yet.</div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (ParticipantAvailableEvent eventItem in Model.Events)
+            {
+                <div class="col-12 col-md-6">
+                    <div class="card h-100 shadow-sm">
+                        @if (!string.IsNullOrWhiteSpace(eventItem.BannerUrl))
+                        {
+                            <img src="@eventItem.BannerUrl"
+                                 class="card-img-top"
+                                 alt="Banner for @eventItem.EventName"
+                                 style="height: 180px; object-fit: cover;" />
+                        }
+                        <div class="card-body">
+                            <h2 class="h4">@eventItem.EventName</h2>
+                            <p class="text-muted">@eventItem.EventDate.ToString("dd MMM yyyy")</p>
+                            <p>@eventItem.Description</p>
+
+                            @if (eventItem.Categories.Count == 0)
+                            {
+                                <p class="text-muted mb-0">No categories are available for this event.</p>
+                            }
+                            else
+                            {
+                                <form asp-action="Enrol" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <label class="form-label" for="category-@eventItem.EventId">Category</label>
+                                    <select id="category-@eventItem.EventId" name="eventCategoriesId" class="form-select mb-3" required>
+                                        <option value="">Select a category</option>
+                                        @foreach (ParticipantEventCategoryOption category in eventItem.Categories)
+                                        {
+                                            <option value="@category.EventCategoriesId" disabled="@category.IsEnrolled">
+                                                @category.CategoryName@(category.IsEnrolled ? " (Already enrolled)" : "")
+                                            </option>
+                                        }
+                                    </select>
+                                    <button type="submit" class="btn btn-primary">Enrol</button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

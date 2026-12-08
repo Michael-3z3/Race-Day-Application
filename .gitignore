@@ -1,0 +1,56 @@
+# Build output
+bin/
+obj/
+
+# Visual Studio cache
+.vs/
+.vs/CopilotSnapshots/
+RaceDayDBAPI/.vs/
+
+# Visual Studio cache
+.vs/
+*.suo
+*.user
+*.rsuser
+*.vsidx
+
+# Logs and temp files
+*.log
+*.tmp
+*.cache
+
+# NuGet packages
+*.nupkg
+*.snupkg
+packages/
+
+# Database files (local dev only)
+*.mdf
+*.ldf
+*.db
+*.dbmdl
+
+# Entity Framework migration backups
+Migrations/Backup/
+
+# Configs with secrets (stop it from commiting local dev settings)
+appsettings.Development.json
+appsettings.Local.json
+secrets.json
+.env
+.env.*
+!.env.example
+
+# Publish output
+publish/
+wwwroot/
+
+# OS-specific junk
+Thumbs.db
+.DS_Store
+*.json
+*.bin
+*.bin
+*.bin
+*.md
+*.bin
